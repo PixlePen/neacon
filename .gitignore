@@ -1,0 +1,29 @@
+# Bauen
+build/
+dist/
+*.egg-info/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Laufzeitdaten und Geheimnisse – niemals einchecken
+.env
+*.key
+*.sqlite3
+*.log
+backups/
+demo/
+_signing/
+
+# Signierte Agent-Pakete kommen über die Releases
+app/server/agent_release/*.exe
+app/server/agent_release/*.tar.gz
+app/server/agent_release/agent-update.json
+
+# Editor/System
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

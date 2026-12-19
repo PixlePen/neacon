@@ -1,0 +1,10 @@
+[Unit]
+Description=Neacon Agent – signierte Skriptaufträge als root ausführen (prüft die Signatur selbst)
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/neacon-agent
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=NEACON_AGENT_DIR=/etc/neacon-agent
+ExecStart=/usr/bin/python3 -s -m app.agent run-scripts --dir /etc/neacon-agent/runner
+TimeoutStartSec=4000

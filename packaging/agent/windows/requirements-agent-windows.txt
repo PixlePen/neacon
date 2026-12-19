@@ -1,0 +1,7 @@
+# Laufzeit-Abhängigkeiten des Neacon Agent für Windows (Python 3.13, win_amd64)
+psutil==7.2.2
+dnspython==2.8.0
+# SNMPv3-Verschlüsselung (AES) für Standort-Proben
+cryptography==50.0.2
+cffi==2.1.1
+pycparser==3.1

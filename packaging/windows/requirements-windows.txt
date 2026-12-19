@@ -1,0 +1,33 @@
+# Gepinnte Laufzeit-Abhängigkeiten für den Windows-Build (Python 3.13, win_amd64).
+# proxy_tools (Abhängigkeit von pywebview) gibt es nur als sdist – das Build-Skript
+# übernimmt das einzelne Modul direkt aus dem Quellpaket.
+fastapi==0.143.0
+starlette==1.7.0
+pydantic==2.14.0
+pydantic_core==2.50.0
+annotated_types==0.8.0
+annotated_doc==0.0.5
+typing_extensions==4.16.0
+typing_inspection==0.4.4
+anyio==4.15.1
+idna==3.20
+uvicorn==0.54.0
+click==8.5.0
+colorama==0.4.6
+h11==0.16.0
+python_multipart==0.0.32
+opentelemetry_api==1.45.1
+pywebview==6.2.1
+bottle==0.13.4
+pythonnet==3.2.1
+clr_loader==0.3.1
+cffi==2.1.1
+pycparser==3.1
+# 0.4.0: Tray-Symbol
+pystray==0.19.5
+pillow==12.3.0
+six==1.17.0
+# 0.5.0: DNS-Prüfungen
+dnspython==2.8.0
+# 0.6.0: Signaturprüfung für Updates (Ed25519)
+cryptography==50.0.2

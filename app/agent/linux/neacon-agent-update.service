@@ -1,0 +1,9 @@
+[Unit]
+Description=Neacon Agent – signiertes Update installieren (prüft Signatur und Prüfsumme erneut)
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/neacon-agent
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 -s -m app.agent apply-update --dir /etc/neacon-agent/update
+TimeoutStartSec=900

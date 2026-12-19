@@ -1,0 +1,9 @@
+[Unit]
+Description=Neacon Agent – auf ein geprüftes Update warten
+
+[Path]
+PathExists=/etc/neacon-agent/update/ready
+Unit=neacon-agent-update.service
+
+[Install]
+WantedBy=multi-user.target

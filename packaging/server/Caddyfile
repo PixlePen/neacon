@@ -1,0 +1,33 @@
+# NEACON_DOMAIN: z. B. neacon.nolden.tech (öffentlich, Let's Encrypt) oder neacon.lan (intern)
+# Hinter Nginx Proxy Manager o. Ä.: NEACON_DOMAIN=http://neacon.example.de, NEACON_CADDY_TLS leer,
+#   NEACON_TRUSTED_PROXIES=private_ranges  (oder: neacon set-domain neacon.example.de proxy)
+# NEACON_CADDY_TLS: leer = automatisches Let's-Encrypt-Zertifikat · "tls internal" = eigene interne CA (LAN ohne öffentliche Domain)
+{
+	admin off
+	servers {
+		# Hinter einem Reverse-Proxy (z. B. Nginx Proxy Manager): echte Client-IP übernehmen.
+		# NEACON_TRUSTED_PROXIES z. B. "private_ranges" oder "10.0.0.5/32" – leer = niemandem vertrauen.
+		trusted_proxies static {$NEACON_TRUSTED_PROXIES}
+	}
+}
+
+{$NEACON_DOMAIN} {
+	{$NEACON_CADDY_TLS}
+
+	encode zstd gzip
+	request_body {
+		max_size 25MB
+	}
+	# 0.9.3: Fernwartung (MeshCentral) unter /mesh/ – alles andere geht an Neacon
+	redir /mesh /mesh/ 308
+	handle /mesh/* {
+		reverse_proxy meshcentral:4430
+	}
+	handle {
+		reverse_proxy {$NEACON_UPSTREAM:api:8000}
+	}
+	log {
+		output stdout
+		format console
+	}
+}

@@ -1,0 +1,31 @@
+#include <winver.h>
+1 ICON "neacon.ico"
+1 24 "neacon.exe.manifest"
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION     @V1@,@V2@,@V3@,0
+PRODUCTVERSION  @V1@,@V2@,@V3@,0
+FILEFLAGSMASK   0x3fL
+FILEFLAGS       0x0L
+FILEOS          VOS_NT_WINDOWS32
+FILETYPE        VFT_APP
+FILESUBTYPE     0x0L
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040704b0"
+    BEGIN
+      VALUE "CompanyName",      "Nolden.Tech"
+      VALUE "FileDescription",  "Neacon - Netzwerk-Inventar und Live-Monitoring"
+      VALUE "FileVersion",      "@VERSION@"
+      VALUE "InternalName",     "Neacon"
+      VALUE "LegalCopyright",   "\251 @YEAR@ Dennis Nolden \267 Nolden.Tech"
+      VALUE "OriginalFilename", "Neacon.exe"
+      VALUE "ProductName",      "Neacon"
+      VALUE "ProductVersion",   "@VERSION@"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x0407, 1200
+  END
+END

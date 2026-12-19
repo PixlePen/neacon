@@ -1,0 +1,31 @@
+NEACON – HINWEISE ZUR VERANTWORTUNGSVOLLEN NUTZUNG
+Nolden.Tech · bauen · testen · verstehen · verbessern
+
+Neacon ist ein lokales Admin- und Monitoring-Werkzeug für Homelabs und kleine
+Netzwerke. Es ist ausdrücklich KEIN offensives Pentest- oder Angriffswerkzeug.
+
+1. Nur autorisierte Ziele
+   Scanne und überwache ausschließlich Netze und Geräte, die du selbst
+   verwaltest oder für die du eine ausdrückliche Erlaubnis hast. Das Scannen
+   fremder Netze kann rechtlich unzulässig sein.
+
+2. Was Neacon tut
+   - Ping (ICMP Echo) und TCP-Verbindungsversuche auf festgelegte Ports
+   - Scans auf höchstens 256 Adressen und 32 Ports begrenzt
+   - automatische Prüfungen frühestens alle 60 Sekunden je Host
+
+3. Was Neacon bewusst nicht tut
+   - keine Exploits, keine Passwortversuche
+   - keine Stealth-Techniken, keine aggressiven Portscans
+   - keine Speicherung von Zugangsdaten
+
+4. Datenschutz
+   Neacon läuft vollständig lokal (127.0.0.1) und benötigt kein Cloud-Konto.
+   Alle Daten liegen auf diesem Computer unter
+   %LOCALAPPDATA%\Nolden.Tech\Neacon
+
+5. Gewährleistung
+   Neacon wird ohne Gewähr bereitgestellt. Die Nutzung erfolgt auf eigene
+   Verantwortung.
+
+Kontakt: info@nolden.tech · www.nolden.tech

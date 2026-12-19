@@ -1,0 +1,144 @@
+# Neacon Server – Caddy (HTTPS) · API · Worker · PostgreSQL · MeshCentral (Fernwartung unter /mesh/)
+name: neacon
+
+x-neacon-env: &neacon-env
+  NEACON_DATABASE_URL: postgresql://neacon:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD fehlt in .env}@db:5432/neacon
+  NEACON_SECRET_KEY: ${NEACON_SECRET_KEY:?NEACON_SECRET_KEY fehlt in .env}
+  NEACON_PUBLIC_URL: ${NEACON_PUBLIC_URL:?NEACON_PUBLIC_URL fehlt in .env}
+  NEACON_ALLOWED_HOSTS: ${NEACON_ALLOWED_HOSTS:-}
+  NEACON_COOKIE_SECURE: ${NEACON_COOKIE_SECURE:-true}
+  NEACON_INSTANCE_NAME: ${NEACON_INSTANCE_NAME:-Neacon Server}
+  NEACON_RETENTION_DAYS: ${NEACON_RETENTION_DAYS:-30}
+  NEACON_MESH_URL: ws://meshcentral:4430/mesh
+  NEACON_MESH_USER: neacon
+  NEACON_MESH_PASSWORD: ${NEACON_MESH_PASSWORD:-}
+  NEACON_MESH_LOGIN_KEY: ${NEACON_MESH_LOGIN_KEY:-}
+  NEACON_REMOTE_MINUTES: ${NEACON_REMOTE_MINUTES:-60}
+  # 0.9.6: Bildschirm über RDP (Linux mit Wayland) – guacd zeichnet, der API-Container tunnelt über MeshCentral
+  NEACON_GUACD: guacd:4822
+  NEACON_RDP_BRIDGE_HOST: api
+  NEACON_RDP_KEYBOARD: ${NEACON_RDP_KEYBOARD:-de-de-qwertz}
+  TZ: ${TZ:-Europe/Berlin}
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: neacon
+      POSTGRES_USER: neacon
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      TZ: ${TZ:-Europe/Berlin}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U neacon -d neacon"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [backend]
+
+  api:
+    image: neacon-server:${NEACON_VERSION:-0.8.0}
+    build:
+      context: ../..
+      dockerfile: packaging/server/Dockerfile
+    restart: unless-stopped
+    environment:
+      <<: *neacon-env
+      NEACON_ROLE: api
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [backend, frontend, remote]
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+
+  worker:
+    image: neacon-server:${NEACON_VERSION:-0.8.0}
+    restart: unless-stopped
+    command: ["python", "-m", "app.server.worker"]
+    environment:
+      <<: *neacon-env
+      NEACON_ROLE: worker
+      NEACON_WORKER_CONCURRENCY: ${NEACON_WORKER_CONCURRENCY:-8}
+      # 0.9.4: SNMP-Traps kommen über die Agenten vor Ort. Empfang direkt am Server nur bei Bedarf:
+      # NEACON_TRAP_PORT=1162 in .env und unten einen Port-Eintrag "162:1162/udp" ergänzen.
+      NEACON_TRAP_PORT: ${NEACON_TRAP_PORT:-0}
+    depends_on:
+      db:
+        condition: service_healthy
+      api:
+        condition: service_started
+    # Ping ohne Root-Rechte (ICMP-Datagram-Sockets), nur für die Gruppe neacon (GID 10001).
+    # Bewusst kein "0 2147483647": im unprivilegierten LXC sind nur GIDs 0–65535 gültig.
+    sysctls:
+      net.ipv4.ping_group_range: "10001 10001"
+    healthcheck:
+      disable: true
+    networks: [backend, monitoring, remote]
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+
+  # 0.9.6: Apache Guacamole guacd (Apache 2.0) – wandelt RDP in Bilder für den Browser; nur im internen Netz erreichbar
+  guacd:
+    image: guacamole/guacd:1.6.0
+    restart: unless-stopped
+    networks: [backend]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+
+  meshcentral:
+    image: neacon-meshcentral:1.2.5
+    build:
+      context: ./meshcentral
+    restart: unless-stopped
+    environment:
+      NEACON_PUBLIC_URL: ${NEACON_PUBLIC_URL}
+      NEACON_MESH_PASSWORD: ${NEACON_MESH_PASSWORD:?NEACON_MESH_PASSWORD fehlt in .env – neacon update ausführen}
+      NEACON_MESH_LOGIN_KEY: ${NEACON_MESH_LOGIN_KEY:?NEACON_MESH_LOGIN_KEY fehlt in .env – neacon update ausführen}
+      TZ: ${TZ:-Europe/Berlin}
+    volumes:
+      - mesh-data:/opt/meshcentral/meshcentral-data
+      - mesh-files:/opt/meshcentral/meshcentral-files
+    # frontend: Caddy leitet /mesh/ hierher, Agenten verbinden sich darüber · remote: Steuerkanal für API und Worker
+    networks: [frontend, remote]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      NEACON_DOMAIN: ${NEACON_DOMAIN:?NEACON_DOMAIN fehlt in .env}
+      NEACON_CADDY_TLS: ${NEACON_CADDY_TLS:-}
+      NEACON_TRUSTED_PROXIES: ${NEACON_TRUSTED_PROXIES:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on: [api, meshcentral]
+    networks: [frontend]
+
+networks:
+  backend:
+    internal: true
+  frontend: {}
+  monitoring: {}
+  remote:
+    internal: true
+
+volumes:
+  db-data:
+  caddy-data:
+  caddy-config:
+  mesh-data:
+  mesh-files:

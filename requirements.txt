@@ -1,0 +1,5 @@
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30,<1
+python-multipart>=0.0.9,<1
+# Optional für das Programmfenster außerhalb des Windows-Builds:
+# pywebview>=6,<7

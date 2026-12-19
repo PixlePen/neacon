@@ -1,0 +1,3 @@
+#!/bin/sh
+# Verwaltungsbefehle im Container: neacon-admin check | create-admin E-MAIL | link E-MAIL | ...
+exec python -m app.server.cli "$@"

@@ -1,0 +1,9 @@
+[Unit]
+Description=Neacon Agent – auf signierte Skriptaufträge warten
+
+[Path]
+PathExistsGlob=/etc/neacon-agent/runner/in/*.json
+Unit=neacon-agent-runner.service
+
+[Install]
+WantedBy=multi-user.target
